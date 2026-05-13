@@ -1,0 +1,788 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隙间激活——南京创意中央人文会客厅空间设计</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f0e8;
+            overflow-x: hidden;
+        }
+        
+        /* 工业侘寂风配色 */
+        :root {
+            --primary-color: #2c2c2c;
+            --secondary-color: #8b7355;
+            --accent-color: #a0522d;
+            --light-color: #f5f0e8;
+            --dark-color: #1a1a1a;
+            --gray-color: #666;
+            --light-gray: #e8e0d8;
+            --red-brick: #b24c36;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: flex-end;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 16px;
+            margin-left: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .navbar a:hover {
+            color: var(--accent-color);
+        }
+        
+        .navbar a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .navbar a:hover::after {
+            width: 100%;
+        }
+        
+        /* 首屏大图模块 */
+        .hero-section {
+            height: 100vh;
+            width: 100%;
+            background-image: url('https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/dec9f044ab644960b248f1724c0a5984.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=2026051310124223DC6AAECEF8541D6058&rrcfp=8a172a1a&x-expires=1779243163&x-signature=JRynqVEX4%2FXRi1aEZGm53HUlIv4%3D');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--light-color);
+            position: relative;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            font-family: SimSun, '宋体', serif;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.5s ease forwards;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.5s ease 0.5s forwards;
+        }
+        
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+        
+        .scroll-down i {
+            font-size: 2rem;
+            color: var(--light-color);
+        }
+        
+        /* 内容区块 */
+        .section {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+        }
+        
+        .section.full-height {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .section.full-height {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+        }
+        
+        .section.full-height .section-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 80vh;
+        }
+        
+        .section.full-height .text-block {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            flex: 1;
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            text-align: center;
+            color: var(--primary-color);
+            position: relative;
+            font-family: 'SimSun', serif;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+        
+        .section-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .text-block {
+            max-width: 800px;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+        
+        .text-block p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: var(--gray-color);
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+        
+        .image-grid.three-columns {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        /* 场地分析布局 */
+        .analysis-container {
+            width: 100%;
+            margin-bottom: 60px;
+        }
+        
+        .analysis-item {
+            display: flex;
+            flex-direction: row;
+            margin-bottom: 60px;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .analysis-item.reverse {
+            flex-direction: row-reverse;
+        }
+        
+        .analysis-image {
+            flex: 1;
+            overflow: hidden;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .analysis-image:hover {
+            transform: translateY(-5px);
+        }
+        
+        .analysis-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        
+        .analysis-image:hover img {
+            transform: scale(1.02);
+        }
+        
+        .analysis-text {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .analysis-text h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .analysis-text h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+        
+        .analysis-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: var(--gray-color);
+            text-align: left;
+        }
+        
+        @media (max-width: 992px) {
+            .analysis-item,
+            .analysis-item.reverse {
+                flex-direction: column;
+            }
+            
+            .analysis-image,
+            .analysis-text {
+                width: 100%;
+            }
+        }
+        
+        .image-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .image-item:hover {
+            transform: translateY(-10px);
+        }
+        
+        .image-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .image-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: var(--light-color);
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .image-item:hover .image-caption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 弹幕区块 */
+        .danmaku-section {
+            height: 100vh;
+            width: 100%;
+            background-color: var(--dark-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .danmaku-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .danmaku-item {
+            position: absolute;
+            white-space: nowrap;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            opacity: 0.8;
+            animation: danmakuMove 15s linear infinite;
+        }
+        
+        .danmaku-title {
+            position: relative;
+            z-index: 10;
+            color: var(--light-color);
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-align: center;
+        }
+        
+        /* 视频入口按钮 */
+        .video-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            padding: 15px 30px;
+            background-color: var(--red-brick);
+            color: var(--light-color);
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .video-btn:hover {
+            background-color: #8b3a26;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-20px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+        }
+        
+        @keyframes danmakuMove {
+            from {
+                transform: translateX(100vw);
+            }
+            to {
+                transform: translateX(-100%);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section {
+                padding: 60px 20px;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .navbar {
+                padding: 15px 20px;
+            }
+            
+            .navbar a {
+                margin-left: 15px;
+                font-size: 14px;
+            }
+            
+            .video-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <a href="#hero">首页</a>
+        <a href="#background">设计理念</a>
+        <a href="#design">前期分析</a>      
+        <a href="#analysis">场地分析</a>
+        <a href="#renderings">空间效果图</a>
+        <a href="#danmaku">设计关键词</a>
+        <a href="#innovation">创新点</a>
+        <a href="video.html">展示视频</a>
+    </nav>
+    
+    <!-- 首屏大图模块 -->
+    <section class="hero-section" id="hero">
+        <div class="hero-content">
+            <h1 class="hero-title" style="font-size: 64px;">隙间激活</h1>
+            <p class="hero-subtitle" style="font-size: 32px; font-weight: normal;">南京创意中央人文会客厅空间设计</p>
+        </div>
+        <div class="scroll-down" id="scrollDown">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+    
+    <!-- 设计理念 -->
+    <section class="section full-height" id="background">
+        <h2 class="section-title" style="font-weight: bold;">设计理念</h2>
+        <div class="section-content">
+            <div class="text-block">
+                <p style="font-size: 20px; text-align: left;">这次设计项目中，我将其中的设计逻辑——“隙间激活”作为主题名称。这个主题以南京垠坤创意中央内部的长过道这一典型的“消极空间”为对象，将其看作园区中的“缝隙”研究它如何转变为“人文会客厅”的方式、路径，消极空间本质是场所精神丧失，这使得用户难以在心理上引发“定居感”。</p>
+                <p style="font-size: 20px; text-align: left;">“隙间激活”是存量时代下精细化更新的有效路径。不需要大拆大建，通过“通道优先、场景分层”的布局原则，能够在不破坏原有通行效率的前提下，将线性过道成功转化为承载微停留、中社交的复合人文空间。同时，在地性是文化表达的核心。在人文会客厅的设计中，单纯保留工业遗迹是不够的，必须将“工业遗产记忆”与“地域人文符号”融合，通过转译的艺术手法轻量植入，才能构建具有辨识度的空间叙事。</p>
+                <p style="font-size: 20px; text-align: left;">本设计中所运用的手法，可提炼为一种普遍适用于工业遗产微更新的“轻量干预”模式，充分利用原有柱网、墙体，采用增加壁挂、顶立面外贴等非破坏性工法，不破坏原有的建筑结构。以“产品设计”的思维进行“空间设计”，引入胶囊舱盒子等弹性家具，应对工业园区多变的使用需求。同时，将照明设计从“基础照亮”升级为“空间分割器”与“氛围营造机”，用最低的成本改变工业空间的冷酷基调。</p>
+            </div>
+        </div>
+    </section>
+
+     <!-- 前期分析 -->
+    <section class="section" id="design">
+        <h2 class="section-title">前期分析</h2>
+        <div class="section-content">
+            <div class="analysis-container">
+                <div class="analysis-item">
+                    <div class="analysis-image">
+                        <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/50a4a9d6e21e462a9abf20bbdf1548e3.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260513123049FC18B7E1FB3B7E934E29&amp;rrcfp=8a172a1a&amp;x-expires=1779251449&amp;x-signature=ZLnPxUqi4NFNXVXXFg3WnZpTwkQ%3D" alt="历史分析图">
+                    </div>
+                    <div class="analysis-text">
+                        <h3>历史沿革分析</h3>
+                        <p>园区延续了20世纪中期以来的中国百年工业文脉,保留了工业遗存、留住了城市记忆,还引入了更多传统元素,历史文化氛围愈加浓郁,完美代入现代文化,融入进了南京城市发展进程,成为新型文创园区。园区内有多栋上世纪五六十年代的老厂房,厂房之间通过顶棚以及管道连接,让空间交错融为一体。很多设计感极强的建筑,以各种风格、各种形式展现在面前。在现代装潢之下,是工作室、餐厅、咖啡馆等。与在外所看到的老厂房形成了强烈的反差。</p>
+                        <p>文化办公是这个园区的标签。园区发展为以文化创意、设计服务、科技创新为主导的产业聚集地。历史保护和商业价值,都正稳步提升,通过多种方式和不同维度，实现园区的有机生长。
+</p>
+                    </div>
+                </div>
+                <div class="analysis-item reverse">
+                    <div class="analysis-text">
+                        <h3>人群行为分析</h3>
+                        <p>早晨是园区使用的高峰期，最早场所使用人群主要是物业后勤保洁的清晨打扫工作。九点后在园区内上班的员工迎来人流高峰，中午十分休息午餐时间，场所流动较大。晚间办公园区内员工下班，形成下班人流高峰，附近居民区在附近散步偶有经过园区</p>
+                        <p>设计将基于这些分析，打造能够满足多样化需求的复合空间，通过场景分层策略，为不同人群提供适宜的活动场所，促进人与人、人与空间的互动。</p>
+                    </div>
+                    <div class="analysis-image">
+                        <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/a0c65b286008436793a8ed55d483c171.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260513123049FC18B7E1FB3B7E934E29&amp;rrcfp=8a172a1a&amp;x-expires=1779251449&amp;x-signature=V7NWgftFqC6NydeSp%2FlPMDSaUc8%3D" alt="人群分析图">
+                    </div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-image">
+                        <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/67978fa3b7524f16a4cef279ebf3ac93.jpg~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260513123049FC18B7E1FB3B7E934E29&amp;rrcfp=8a172a1a&amp;x-expires=1779251449&amp;x-signature=CbDotzBDYHNdVsXZrv3cEF91uw0%3D" alt="区位分析图">
+                    </div>
+                    <div class="analysis-text">
+                        <h3>区位条件分析</h3>
+                        <p>项目位于江苏省南京市玄武区中央路302号,地处南京主城核心区。东临玄武湖、北靠神策门公园，生态环境优越。周边路网密集，临近地铁线路与南京站，交通便捷，毗邻中央门、湖南路商圈，商务氛围浓厚，是兼具人文生态与商务价值的优质办公园区，玄武区作为南京行政、文化、教育中心,周边分布省级政府机构、高校集群及历史风貌区。</p>
+                        <p>建筑原址为创意中央园区内9号楼长过道区域,本项目将改造为城市人文会客厅。服务辐射半径约一公里;建筑对面现有奥特莱斯商圈,可形成“商业服务 功能互补集群”。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-block">
+                <p>
+</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 场地现状分析 -->
+    <section class="section" id="analysis">
+        <h2 class="section-title">场地现状分析</h2>
+        <div class="section-content">
+            <div class="analysis-container">
+                <div class="analysis-item">
+                    <div class="analysis-image">
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e0aa102c904e40d99b6cf54689035c65.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260513111911A60733AC9D1FC89FEC45&amp;rrcfp=8a172a1a&amp;x-expires=1779247152&amp;x-signature=HNI2Xy2%2B2IPQjpDsXGkeGoc1wSQ%3D" alt="场地现状分析图-道路交通">
+                    </div>
+                    <div class="analysis-text">
+                        <h3>交通与可达性分析</h3>
+                        <p>场地属玄武区办公商业片区,以高密度成熟办公区为主导功能,兼具商场、商业酒店、景区、居民区与历史遗存保护双重特征,附近政府单位较多,在管理方面比较有优势。场地附近植被排列整齐,但场地内部植被设置较混乱,还需改善。场地位于道路侧边,建筑位于场地主要流线中部,整体上交通流线状况良好。与办公区的人群聚集地离得比较近,但原场地人流量不算密集,是流动场所，缺乏停留价值。整体上,场地附近环境条件较好,对场地影响呈正向影响。</p>
+                        <p>
+</p>
+                    </div>
+                </div>
+                <div class="analysis-item reverse">
+                    <div class="analysis-text">
+                        <h3>建筑现状与空间特征</h3>
+                        <p>建筑的南北面紧邻办公楼,自然采光比较差，采光较好的时间集中在早晚时间段。整个场地结构简单,地下用于停车,地上为通行走廊,吸引力不够。建筑出入口正对马路,有足够的开放性,原建筑走廊为开放空间，较为空旷且没有围墙使用护栏，还会有一定的安全隐患。
+</p>
+                        <p>
+</p>
+                    </div>
+                    <div class="analysis-image">
+                        <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/4506fc4e86c1474e964796402a9abb2e.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260513111911A60733AC9D1FC89FEC45&amp;rrcfp=8a172a1a&amp;x-expires=1779247152&amp;x-signature=6lHOT5DFJN%2FvRFtw5nl%2BE7U4FkY%3D" alt="建筑现状图">
+                    </div>
+                </div>
+            </div>
+            <div class="text-block">
+                <p>综合分析表明，场地具有良好的区位优势和空间潜力，但现状存在功能单一、公共性缺失、空间体验不足等问题。设计将以"隙间激活"为理念，通过轻量介入的策略，将消极空间转化为具有人文关怀的公共会客厅，促进人与人、人与空间的互动与交流。</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 空间效果图组 -->
+    <section class="section" id="renderings">
+        <h2 class="section-title">空间效果图</h2>
+        <div class="section-content">
+            <div class="image-grid three-columns">
+                <div class="image-item">
+                    <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/13ae95e9aa264a35ab5e5a1da4b26240.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=GFDXnWDHgHFKqwhfa04WL7V3%2F5c%3D" alt="效果图1" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图1 - 入口空间</div>
+                </div>
+                <div class="image-item">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/0645dbe8eff94b95b3cfdb3b5b1c5f32.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=1FRRqCvkJwFxL%2FJfEFWgM%2FmgBKA%3D" alt="效果图2" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图2 - 走廊展览区</div>
+                </div>
+                <div class="image-item">
+                    <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/1691b189a0e741c29b113ac2db5216d3.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=OLbQE6wahCDC5%2Bzi2fPtGGSFyJ4%3D" alt="效果图3" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图3 - 休闲交流区</div>
+                </div>
+                <div class="image-item">
+                    <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/c0a6788855474ef686385e541a964caf.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=LrEyQnj5xrON4Ko0EI%2Bv1NBnN1w%3D" alt="效果图4" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图4 - 公共休息空间</div>
+                </div>
+                <div class="image-item">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/ad3998c4c0d747d8a2e998206f220e61.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=MlwX%2BN45fGZ29KuVf0xyRHQ6c0w%3D" alt="效果图5" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图5 - 静谧书吧空间</div>
+                </div>
+                <div class="image-item">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/902ae2f3679e449ea119a0ee9812f087.jpg~tplv-a9rns2rl98-24:720:720.jpg?lk3s=8e244e95&amp;rcl=20260513132753781E4ABFC593091D96D8&amp;rrcfp=8a172a1a&amp;x-expires=1779254874&amp;x-signature=17aNJS7q5jDYqduXkgV1Mr1kxSI%3D" alt="效果图6" style="object-fit: cover; height: 100%; width: 100%;">
+                    <div class="image-caption">效果图6 - 画廊展厅</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 弹幕区块 -->
+    <section class="danmaku-section" id="danmaku">
+        <div class="danmaku-container" id="danmakuContainer"></div>
+        <h2 class="danmaku-title" style="font-size: 64px; font-weight: bold;">设计关键词</h2>
+    </section>
+    
+    <!-- 设计特色与创新 -->
+    <section class="section full-height" id="innovation">
+        <h2 class="section-title">设计特色与创新</h2>
+        <div class="section-content">
+            <div class="text-block">
+                <p><strong>1. 隙间激活理念</strong>：通过识别和改造场地中的"隙间"空间，如走廊、角落、屋顶等，将其转化为有价值的公共空间，实现空间资源的最大化利用。</p>
+                <p><strong>2. 轻量介入策略</strong>：采用可逆、灵活的设计方法，最小化对原有建筑结构的改动，同时最大化空间功能的多样性和适应性。</p>
+                <p><strong>3. 人文会客厅概念</strong>：将空间定位为社区的"会客厅"，强调社交性和公共性，促进不同人群之间的交流与互动。</p>
+                <p><strong>4. 工业遗产保护与更新</strong>：在保留工业建筑特色的基础上，注入新的功能和活力，实现历史与现代的对话。</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 研究内容 -->
+    <section class="section" id="research">
+        <h2 class="section-title">网站声明</h2>
+        <div class="section-content">
+            <div class="text-block">
+                <p style="text-align: left;">本网站利用Ai开发搭建，为毕业设计专属交互展示平台，所有设计图纸、效果图、分析图文、演示视频均为本人原创设计与制作，仅用于本科毕业设计成果展示与学术交流。网站内所有视觉素材、空间设计方案及影像资料，未经作者书面许可，禁止转载、商用、篡改与二次传播。设计著作权归作者所有，尊重原创，严禁盗用。</p>
+                <p style="font-size: 14px;">交流学习：Email：2565809861@qq.com                                TEL:17805111386（微信同号）</p>
+                <p style="font-size: 14px;">© 2026 毕业设计成果展示 | 所有设计作品及影像素材均为本人原创，版权所有，禁止商用转载与私自盗用。</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 视频入口按钮 -->
+    <button class="video-btn" id="videoBtn">
+        <i class="fas fa-play-circle"></i> 展示视频
+    </button>
+    
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetElement.offsetTop,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 向下滚动按钮
+        document.getElementById('scrollDown').addEventListener('click', function() {
+            window.scrollTo({
+                top: window.innerHeight,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 滚动显示动画
+        const sections = document.querySelectorAll('.section');
+        
+        function checkSections() {
+            const triggerBottom = window.innerHeight * 0.8;
+            
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                
+                if (sectionTop < triggerBottom) {
+                    section.classList.add('visible');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', checkSections);
+        window.addEventListener('load', checkSections);
+        
+        // 弹幕效果
+        function createDanmaku() {
+            const container = document.getElementById('danmakuContainer');
+            const keywords = [
+                '隙间激活', '工业遗产更新', '消极空间活化', '人文会客厅', 
+                '南京地域文化', '微停留空间', '轻量介入设计', 'Genius Loci', 
+                'Passive Space', 'Spatial Activation', 'Cultural Lounge'
+            ];
+            
+            const danmaku = document.createElement('div');
+            danmaku.classList.add('danmaku-item');
+            danmaku.textContent = keywords[Math.floor(Math.random() * keywords.length)];
+            
+            // 随机位置和速度
+            const top = Math.random() * 80 + 10; // 10% - 90%
+            const duration = Math.random() * 10 + 10; // 10s - 20s
+            const fontSize = Math.random() * 20 + 20; // 20px - 40px
+            
+            danmaku.style.top = `${top}%`;
+            danmaku.style.animationDuration = `${duration}s`;
+            danmaku.style.fontSize = `${fontSize}px`;
+            
+            container.appendChild(danmaku);
+            
+            // 动画结束后移除元素
+            setTimeout(() => {
+                danmaku.remove();
+            }, duration * 1000);
+        }
+        
+        // 定期创建弹幕
+        setInterval(createDanmaku, 1500);
+        
+        // 视频页面跳转
+        document.getElementById('videoBtn').addEventListener('click', function() {
+            window.location.href = 'video.html';
+        });
+    </script>
+
+</body></html>

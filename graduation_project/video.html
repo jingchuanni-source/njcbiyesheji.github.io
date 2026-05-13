@@ -1,0 +1,472 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>展览视频 - 隙间激活</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f0e8;
+            overflow-x: hidden;
+        }
+        
+        /* 工业侘寂风配色 */
+        :root {
+            --primary-color: #2c2c2c;
+            --secondary-color: #8b7355;
+            --accent-color: #a0522d;
+            --light-color: #f5f0e8;
+            --dark-color: #1a1a1a;
+            --gray-color: #666;
+            --light-gray: #e8e0d8;
+            --red-brick: #b24c36;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: flex-start;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar a:hover {
+            color: var(--accent-color);
+        }
+        
+        .navbar a i {
+            margin-right: 10px;
+        }
+        
+        /* 页面标题 */
+        .page-title {
+            margin-top: 120px;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+        
+        .page-title h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            position: relative;
+            display: inline-block;
+            font-family: 'SimSun', serif;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+        
+        .page-title h1::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+        
+        /* 视频卡片容器 */
+        .video-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px 100px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+        
+        /* 视频卡片 */
+        .video-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards;
+        }
+        
+        .video-card:nth-child(1) { animation-delay: 0.1s; }
+        .video-card:nth-child(2) { animation-delay: 0.2s; }
+        .video-card:nth-child(3) { animation-delay: 0.3s; }
+        .video-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .video-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background-color: #000;
+            overflow: hidden;
+        }
+        
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .video-card:hover .video-thumbnail img {
+            transform: scale(1.05);
+        }
+        
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .play-button:hover {
+            background-color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .play-button i {
+            font-size: 24px;
+            color: var(--red-brick);
+            margin-left: 3px;
+        }
+        
+        .video-info {
+            padding: 20px;
+        }
+        
+        .video-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .video-description {
+            font-size: 0.95rem;
+            color: var(--gray-color);
+            line-height: 1.6;
+        }
+        
+        /* 视频模态框 */
+        .video-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .video-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            position: relative;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+        
+        .modal-content video {
+            width: 100%;
+            height: auto;
+            max-height: 80vh;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close-button:hover {
+            color: var(--accent-color);
+        }
+        
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 视频补充说明 */
+        .video-note {
+            text-align: center;
+            padding: 40px 20px 60px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--light-gray);
+            margin-top: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            
+            .page-title {
+                margin-top: 100px;
+                margin-bottom: 40px;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .video-container {
+                padding: 0 20px 60px;
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .video-thumbnail {
+                height: 180px;
+            }
+            
+            .play-button {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .play-button i {
+                font-size: 20px;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .close-button {
+                top: -35px;
+                font-size: 20px;
+            }
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="index.html">
+            <i class="fas fa-arrow-left"></i> 返回首页
+        </a>
+    </nav>
+    
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>展示视频</h1>
+    </div>
+    
+    <!-- 视频卡片容器 -->
+    <div class="video-container">
+        <!-- 视频卡片1 -->
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <img src="images/video1_thumbnail.jpg" alt="创意中央园区历史还原视频">
+                <div class="play-button" data-video="video1">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">创意中央园区历史还原视频</h3>
+                <p class="video-description">该视频借助Ai辅助文生视频生成，还原南京创意中央园区从工业厂房到创意产业园区的历史变迁过程。</p>
+            </div>
+        </div>
+        
+        <!-- 视频卡片2 -->
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <img src="images/video2_thumbnail.jpg" alt="前世今生改造生长视频">
+                <div class="play-button" data-video="video2">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">前世今生改造生长视频</h3>
+                <p class="video-description">利用Ai视频图生视频生成技术，由场景现状照片通过生长动画展示场地改造的前后对比。</p>
+            </div>
+        </div>
+        
+        <!-- 视频卡片3 -->
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <img src="images/video3_thumbnail.jpg" alt="建筑全景漫游视频">
+                <div class="play-button" data-video="video3">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">建筑全景漫游视频</h3>
+                <p class="video-description">通过建模与D5漫游视频渲染剪辑生成，呈现改造后的建筑全景漫游，展示各个功能空间的布局与设计特色。</p>
+            </div>
+        </div>
+        
+        <!-- 视频卡片4 -->
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <img src="images/video4_thumbnail.jpg" alt="真实情景模拟漫游视频">
+                <div class="play-button" data-video="video4">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">真实情景模拟漫游视频</h3>
+                <p class="video-description">借助Ai视频生成技术，由改造后效果图生成真实情景模拟漫游视频，模拟用户在空间中的真实体验，展示不同时间段、不同活动场景下的空间使用情况。</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="video-note">
+        <p>以上视频由Ai辅助生成，使用Seedance 2.0模型，仅供设计内容展示辅助参考</p>
+    </div>
+    
+    <!-- 视频模态框 -->
+    <div class="video-modal" id="videoModal">
+        <div class="modal-content">
+            <span class="close-button" id="closeButton">×</span>
+            <video id="modalVideo" controls="">
+                <source src="" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+    </div>
+    
+    <script>
+        // 视频数据（本地视频路径）
+        const videoData = {
+            video1: {
+                src: "videos/video1.mp4",
+                title: "创意中央园区历史还原视频"
+            },
+            video2: {
+                src: "videos/video2.mp4",
+                title: "前世今生改造生长视频"
+            },
+            video3: {
+                src: "videos/video3.mp4",
+                title: "建筑全景漫游视频"
+            },
+            video4: {
+                src: "videos/video4.mp4",
+                title: "真实情景模拟漫游视频"
+            }
+        };
+        
+        // 获取DOM元素
+        const modal = document.getElementById('videoModal');
+        const modalVideo = document.getElementById('modalVideo');
+        const closeButton = document.getElementById('closeButton');
+        const playButtons = document.querySelectorAll('.play-button');
+        
+        // 打开视频模态框
+        playButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const videoId = this.getAttribute('data-video');
+                const videoInfo = videoData[videoId];
+                
+                // 设置视频源
+                modalVideo.src = videoInfo.src;
+                document.title = videoInfo.title + " - 隙间激活";
+                
+                // 显示模态框
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+                
+                // 自动播放视频
+                modalVideo.play().catch(error => {
+                    console.log("无法自动播放视频:", error);
+                });
+            });
+        });
+        
+        // 关闭视频模态框
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复背景滚动
+            modalVideo.pause();
+            modalVideo.src = ''; // 清空视频源
+            document.title = "展览视频 - 隙间激活";
+        }
+        
+        closeButton.addEventListener('click', closeModal);
+        
+        // 点击模态框背景关闭
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+        
+        // ESC键关闭模态框
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+
+</body></html>
